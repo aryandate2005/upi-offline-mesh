@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: upi-offline-mesh
+    runtime: docker
+    plan: free
+    healthCheckPath: /

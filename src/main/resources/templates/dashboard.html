@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UPI Offline Mesh — Demo</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f1f5f9;
+            color: #1e293b;
+            line-height: 1.45;
+        }
+
+        /* Top Institutional Header */
+        .top-header {
+            background: #ffffff;
+            border-bottom: 3px solid transparent;
+            border-image: linear-gradient(90deg, #ff9933 0%, #ff9933 33.3%, #e2e8f0 33.3%, #e2e8f0 66.6%, #138808 66.6%, #138808 100%) 1;
+        }
+        .header-inner {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+        .brand-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-shrink: 0;
+        }
+        .gov-emblem-block {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .gov-text {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.2;
+        }
+        .gov-hi {
+            font-size: 13px;
+            font-weight: 700;
+            color: #0f2b5b;
+        }
+        .gov-en {
+            font-size: 11px;
+            font-weight: 600;
+            color: #334155;
+        }
+        .brand-divider {
+            width: 1px;
+            height: 36px;
+            background: #cbd5e1;
+        }
+        .upi-logo-block {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            line-height: 1.1;
+        }
+        .upi-sub {
+            font-size: 7.5px;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            color: #475569;
+            margin-top: 2px;
+        }
+        .header-center {
+            text-align: center;
+            flex: 1;
+        }
+        .header-center h1 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 800;
+            color: #0b2e5e;
+            letter-spacing: -0.3px;
+        }
+        .header-center .subtitle {
+            margin: 2px 0 0;
+            font-size: 13px;
+            color: #475569;
+            font-weight: 500;
+        }
+        .brand-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        .digital-india-text {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.15;
+        }
+        .di-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #0f2b5b;
+        }
+        .di-sub {
+            font-size: 10px;
+            font-style: italic;
+            color: #475569;
+        }
+
+        /* Navy Sub-Navbar */
+        .sub-nav {
+            background: linear-gradient(90deg, #092d5e 0%, #103e7a 75%, #174e92 100%);
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(9, 45, 94, 0.18);
+        }
+        .sub-nav-inner {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: flex;
+            align-items: stretch;
+            justify-content: space-between;
+            min-height: 42px;
+        }
+        .nav-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 15px;
+            font-weight: 700;
+            padding: 8px 0;
+        }
+        .nav-portal-tag {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #174e92;
+            padding: 8px 20px 8px 28px;
+            font-size: 13px;
+            font-weight: 600;
+            position: relative;
+            clip-path: polygon(16px 0, 100% 0, 100% 100%, 0 100%);
+            border-left: 6px solid #f58220;
+        }
+        .nav-portal-wrap {
+            display: flex;
+            align-items: stretch;
+            position: relative;
+        }
+        .nav-ribbon-accent {
+            width: 18px;
+            background: linear-gradient(135deg, transparent 40%, #f58220 40%, #f58220 75%, #e67e22 75%);
+            margin-right: -14px;
+            z-index: 1;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 18px 24px 36px;
+        }
+
+        /* Info Banner */
+        .info-banner {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #e8f2fc;
+            border: 1px solid #bfd8f2;
+            border-radius: 6px;
+            padding: 10px 14px;
+            margin-bottom: 18px;
+            font-size: 13.5px;
+            color: #1e3a5f;
+        }
+        .info-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #1d6fe5;
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 700;
+            font-style: italic;
+            flex-shrink: 0;
+        }
+
+        /* Grid & Cards */
+        .grid { display: grid; gap: 18px; }
+        .grid-2 { grid-template-columns: 1fr 1fr; }
+        .card, .controls {
+            background: #ffffff;
+            border: 1px solid #d5dfe9;
+            border-radius: 8px;
+            padding: 18px 20px;
+            box-shadow: 0 1px 4px rgba(15, 43, 91, 0.06);
+        }
+        .controls {
+            margin-bottom: 18px;
+        }
+        .section-heading {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0 0 14px 0;
+            padding-bottom: 10px;
+            padding-left: 10px;
+            border-bottom: 1px solid #e2e8f0;
+            border-left: 4px solid #f58220;
+            font-size: 17px;
+            font-weight: 700;
+            color: #0b2e5e;
+        }
+
+        /* Step Flow */
+        .step-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 14px;
+        }
+        .step-row:first-of-type {
+            margin-top: 0;
+        }
+        .step-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            font-size: 14.5px;
+            color: #1e293b;
+        }
+        .step-inline {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 14px;
+            font-size: 14.5px;
+            color: #1e293b;
+        }
+        .step-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #103b73;
+            color: #ffffff;
+            border-radius: 50%;
+            width: 26px;
+            height: 26px;
+            font-size: 13px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        .compose-controls {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding-left: 36px;
+            width: 100%;
+        }
+        .field-label {
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #334155;
+        }
+
+        /* Form Inputs & Buttons */
+        input, select {
+            background: #ffffff;
+            color: #0f172a;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 7px 10px;
+            font-size: 13.5px;
+            font-weight: 500;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #1d6fe5;
+            box-shadow: 0 0 0 3px rgba(29, 111, 229, 0.12);
+        }
+        button {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: #15803d;
+            color: #ffffff;
+            border: 1px solid #15803d;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13.5px;
+            font-weight: 600;
+            transition: background-color 0.15s, transform 0.05s;
+        }
+        button:hover { background: #166534; }
+        button:active { transform: translateY(1px); }
+
+        button.secondary {
+            background: #155fa0;
+            border-color: #155fa0;
+            color: #ffffff;
+        }
+        button.secondary:hover { background: #0f4c81; }
+
+        button.danger {
+            background: #fff5f5;
+            color: #c62828;
+            border: 1px solid #e57373;
+        }
+        button.danger:hover {
+            background: #fee2e2;
+            border-color: #ef4444;
+        }
+
+        /* Devices List */
+        .device {
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 11px 14px;
+            margin-bottom: 9px;
+            background: #f8fafc;
+        }
+        .device:last-child { margin-bottom: 0; }
+        .device.bridge {
+            border-color: #86efac;
+            background: #eaf7ee;
+        }
+        .device-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .status-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+        .dot-online { background: #16a34a; }
+        .dot-offline { background: #94a3b8; }
+        .device-name {
+            font-size: 14.5px;
+            font-weight: 700;
+            color: #0f172a;
+            min-width: 128px;
+        }
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            padding: 2px 9px;
+            border-radius: 12px;
+            font-weight: 700;
+            letter-spacing: 0.2px;
+        }
+        .badge-online {
+            background: #16a34a;
+            color: #ffffff;
+        }
+        .badge-offline {
+            background: #f1f5f9;
+            color: #475569;
+            border: 1px solid #cbd5e1;
+        }
+        .packet-list {
+            margin-top: 6px;
+            padding-left: 17px;
+        }
+        .packet-id {
+            font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+            font-size: 11px;
+            background: #eff6ff;
+            color: #1e40af;
+            border: 1px solid #bfdbfe;
+            padding: 2px 7px;
+            border-radius: 4px;
+            margin: 2px 4px 2px 0;
+            display: inline-block;
+        }
+
+        /* Tables */
+        .table-wrap {
+            overflow-x: auto;
+            border-radius: 6px;
+            border: 1px solid #e2e8f0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13.5px;
+        }
+        thead tr {
+            background: #123b70;
+            color: #ffffff;
+        }
+        th {
+            text-align: left;
+            padding: 10px 12px;
+            font-weight: 700;
+            font-size: 11.5px;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+            color: #ffffff;
+        }
+        td {
+            text-align: left;
+            padding: 10px 12px;
+            border-bottom: 1px solid #e2e8f0;
+            color: #1e293b;
+        }
+        tbody tr:last-child td { border-bottom: none; }
+        tbody tr:hover { background: #f8fafc; }
+
+        .balance {
+            font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+            color: #15803d;
+            background: #dcfce7;
+            font-weight: 700;
+            font-size: 12.5px;
+            padding: 3px 10px;
+            border-radius: 12px;
+            display: inline-block;
+        }
+
+        .cache-banner {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 12px;
+            background: #eaf7ee;
+            border: 1px solid #bbf7d0;
+            border-radius: 6px;
+            padding: 9px 12px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #14532d;
+        }
+        .cache-check {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #16a34a;
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        /* Status Colors */
+        .status-SETTLED { color: #15803d; font-weight: 700; }
+        .status-REJECTED { color: #dc2626; font-weight: 700; }
+        .status-DUPLICATE_DROPPED { color: #b45309; font-weight: 700; }
+        .status-INVALID { color: #dc2626; font-weight: 700; }
+
+        /* Activity Log */
+        #log {
+            background: #f8fafc;
+            color: #0f2b5b;
+            padding: 12px 14px;
+            border-radius: 6px;
+            font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+            font-size: 12px;
+            min-height: 76px;
+            max-height: 220px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            border: 1px solid #cbd5e1;
+        }
+
+        .small { font-size: 12.5px; color: #64748b; }
+
+        @media (max-width: 900px) {
+            .header-inner { flex-direction: column; text-align: center; }
+            .grid-2 { grid-template-columns: 1fr; }
+            .compose-controls { padding-left: 0; }
+            .sub-nav-inner { flex-direction: column; align-items: flex-start; }
+            .nav-portal-wrap { width: 100%; justify-content: flex-end; }
+        }
+    </style>
+</head>
+<body>
+
+<header class="top-header">
+    <div class="header-inner">
+        <div class="brand-left">
+            <div class="gov-emblem-block">
+                <!-- Stylized National Emblem Icon -->
+                <svg width="34" height="40" viewBox="0 0 36 42" fill="none" aria-hidden="true">
+                    <circle cx="18" cy="11" r="5.5" stroke="#1e293b" stroke-width="1.6"/>
+                    <path d="M12 16.5C12 13.5 14.7 11.5 18 11.5C21.3 11.5 24 13.5 24 16.5V22H12V16.5Z" stroke="#1e293b" stroke-width="1.6"/>
+                    <rect x="9" y="23" width="18" height="4" rx="1" stroke="#1e293b" stroke-width="1.5"/>
+                    <circle cx="18" cy="25" r="1.4" fill="#1e293b"/>
+                    <path d="M11 29H25M13 32H23" stroke="#1e293b" stroke-width="1.5" stroke-linecap="round"/>
+                    <text x="18" y="38.5" text-anchor="middle" font-size="4.6" font-weight="700" fill="#1e293b">सत्यमेव जयते</text>
+                </svg>
+                <div class="gov-text">
+                    <span class="gov-hi">भारत सरकार</span>
+                    <span class="gov-en">Government of India</span>
+                </div>
+            </div>
+            <div class="brand-divider"></div>
+            <div class="upi-logo-block">
+                <svg width="64" height="24" viewBox="0 0 80 28" fill="none" aria-hidden="true">
+                    <text x="0" y="21" font-family="Arial, sans-serif" font-weight="900" font-style="italic" font-size="22" fill="#475569">UPI</text>
+                    <polygon points="48,4 58,14 48,24 44,20 50,14 44,8" fill="#f58220"/>
+                    <polygon points="56,4 66,14 56,24 52,20 58,14 52,8" fill="#138808"/>
+                </svg>
+                <span class="upi-sub">UNIFIED PAYMENTS INTERFACE</span>
+            </div>
+        </div>
+
+        <div class="header-center">
+            <h1>UPI Offline Mesh — Live Demo</h1>
+            <p class="subtitle">Offline Digital Payments over Device Mesh Network</p>
+        </div>
+
+        <div class="brand-right">
+            <svg width="36" height="36" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+                <circle cx="20" cy="10" r="3.5" fill="#f58220"/>
+                <path d="M15 16H21V31H15V16Z" fill="#0f2b5b"/>
+                <path d="M21 16C26 16 30 19.5 30 24C30 28.5 26 31 21 31" stroke="#138808" stroke-width="4" stroke-linecap="round"/>
+                <path d="M9 22C9 15.5 14 10 21 10" stroke="#f58220" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+            <div class="digital-india-text">
+                <span class="di-title">Digital India</span>
+                <span class="di-sub">Power To Empower</span>
+            </div>
+        </div>
+    </div>
+</header>
+
+<nav class="sub-nav">
+    <div class="sub-nav-inner">
+        <div class="nav-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+            </svg>
+            <span>UPI Offline Mesh Demo</span>
+        </div>
+        <div class="nav-portal-wrap">
+            <div class="nav-ribbon-accent"></div>
+            <div class="nav-portal-tag">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+                    <path d="M4 20h2M9 20v-4M14 20v-8M19 20V8"/>
+                </svg>
+                <span>Technology Demonstration Portal</span>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="info-banner">
+        <span class="info-icon">i</span>
+        <span>
+            Send money in a basement with zero internet. Encrypted packets gossip from phone to phone
+            until one with 4G reaches the backend.
+        </span>
+    </div>
+
+    <div class="controls">
+        <h3 class="section-heading">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f58220" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+                <polyline points="2 17 12 22 22 17"/>
+                <polyline points="2 12 12 17 22 12"/>
+            </svg>
+            <span>Demo Flow</span>
+        </h3>
+
+        <div class="step-row">
+            <div class="step-header">
+                <span class="step-num">1</span>
+                <span><strong>Compose payment</strong> (simulates sender phone)</span>
+            </div>
+            <div class="compose-controls">
+                <select id="senderVpa" aria-label="Sender VPA">
+                    <option>aarav@upi</option>
+                    <option>priya@upi</option>
+                    <option>rohan@upi</option>
+                </select>
+                <span style="font-weight:700;color:#475569;">→</span>
+                <select id="receiverVpa" aria-label="Receiver VPA">
+                    <option>priya@upi</option>
+                    <option>rohan@upi</option>
+                    <option>aarav@upi</option>
+                    <option>ananya@upi</option>
+                </select>
+                <span class="field-label">₹</span>
+                <input type="number" id="amount" value="500" style="width: 100px" aria-label="Amount">
+                <span class="field-label">PIN</span>
+                <input type="text" id="pin" value="1234" style="width: 80px" maxlength="4" aria-label="PIN">
+                <button onclick="sendPacket()">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="17 8 12 3 7 8"/>
+                        <line x1="12" y1="3" x2="12" y2="15"/>
+                    </svg>
+                    <span>Inject into Mesh</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="step-inline">
+            <span class="step-num">2</span>
+            <span><strong>Gossip</strong> — packets hop device-to-device</span>
+            <button class="secondary" onclick="gossip()">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="23 4 23 10 17 10"/>
+                    <polyline points="1 20 1 14 7 14"/>
+                    <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+                </svg>
+                <span>Run Gossip Round</span>
+            </button>
+        </div>
+
+        <div class="step-inline">
+            <span class="step-num">3</span>
+            <span><strong>Bridge node walks outside, hits 4G</strong></span>
+            <button class="secondary" onclick="flushBridges()">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/>
+                    <path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/>
+                    <circle cx="12" cy="12" r="2"/>
+                    <path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/>
+                    <path d="M19.1 4.9C23 8.8 23 15.2 19.1 19.1"/>
+                </svg>
+                <span>Bridges Upload to Backend</span>
+            </button>
+            <span class="small">(parallel — exercises idempotency)</span>
+        </div>
+
+        <div style="margin-top: 16px;">
+            <button class="danger" onclick="resetMesh()">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="3 6 5 6 21 6"/>
+                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                    <path d="M10 11v6M14 11v6"/>
+                    <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+                </svg>
+                <span>Reset Mesh + Cache</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="grid grid-2">
+        <div class="card">
+            <h2 class="section-heading">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#103b73" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="6" y="2" width="12" height="20" rx="2" ry="2"/>
+                    <line x1="12" y1="18" x2="12.01" y2="18"/>
+                </svg>
+                <span>Mesh Devices</span>
+            </h2>
+            <div id="devices"></div>
+        </div>
+
+        <div class="card">
+            <h2 class="section-heading">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#103b73" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 21h18"/>
+                    <path d="M3 10h18"/>
+                    <path d="M5 6l7-3 7 3"/>
+                    <path d="M4 10v11M8 10v11M16 10v11M20 10v11M12 10v11"/>
+                </svg>
+                <span>Account Balances</span>
+            </h2>
+            <div class="table-wrap">
+                <table id="accounts-table">
+                    <thead><tr><th>VPA</th><th>Holder</th><th>Balance</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            <div class="cache-banner">
+                <span class="cache-check">✓</span>
+                <span id="cacheInfo">Idempotency cache size: 0</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="card" style="margin-top: 18px">
+        <h2 class="section-heading">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#103b73" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="16" y1="13" x2="8" y2="13"/>
+                <line x1="16" y1="17" x2="8" y2="17"/>
+            </svg>
+            <span>Transaction Ledger</span>
+        </h2>
+        <div class="table-wrap">
+            <table id="tx-table">
+                <thead><tr>
+                    <th>ID</th><th>From</th><th>To</th><th>Amount</th>
+                    <th>Status</th><th>Bridge</th><th>Hops</th><th>Settled</th>
+                </tr></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card" style="margin-top: 18px">
+        <h2 class="section-heading">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#103b73" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="4 17 10 11 4 5"/>
+                <line x1="12" y1="19" x2="20" y2="19"/>
+            </svg>
+            <span>Activity Log</span>
+        </h2>
+        <div id="log"></div>
+    </div>
+</div>
+
+<script>
+function log(msg) {
+    const el = document.getElementById('log');
+    el.textContent = '[' + new Date().toLocaleTimeString() + '] ' + msg + '\n' + el.textContent;
+}
+
+async function refresh() {
+    // Mesh state
+    const m = await fetch('/api/mesh/state').then(r => r.json());
+    const devicesDiv = document.getElementById('devices');
+    devicesDiv.innerHTML = m.devices.map(d => `
+        <div class="device ${d.hasInternet ? 'bridge' : 'offline'}">
+            <div class="device-row">
+                <span class="status-dot ${d.hasInternet ? 'dot-online' : 'dot-offline'}"></span>
+                <span class="device-name">${d.deviceId}</span>
+                <span class="badge ${d.hasInternet ? 'badge-online' : 'badge-offline'}">
+                    ${d.hasInternet ? '📶 4G' : '⊘ OFFLINE'}
+                </span>
+                <span class="small">holding ${d.packetCount} packet(s)</span>
+            </div>
+            ${d.packetIds.length ? `<div class="packet-list">${d.packetIds.map(id => `<span class="packet-id">${id}</span>`).join('')}</div>` : ''}
+        </div>
+    `).join('');
+    document.getElementById('cacheInfo').textContent =
+        `Idempotency cache size: ${m.idempotencyCacheSize}`;
+
+    // Accounts
+    const accs = await fetch('/api/accounts').then(r => r.json());
+    document.querySelector('#accounts-table tbody').innerHTML = accs.map(a => `
+        <tr><td>${a.vpa}</td><td>${a.holderName}</td>
+            <td><span class="balance">₹${parseFloat(a.balance).toFixed(2)}</span></td></tr>
+    `).join('');
+
+    // Transactions
+    const txs = await fetch('/api/transactions').then(r => r.json());
+    document.querySelector('#tx-table tbody').innerHTML = txs.map(t => `
+        <tr>
+            <td>${t.id}</td><td>${t.senderVpa}</td><td>${t.receiverVpa}</td>
+            <td><span class="balance">₹${parseFloat(t.amount).toFixed(2)}</span></td>
+            <td class="status-${t.status}">${t.status}</td>
+            <td>${t.bridgeNodeId}</td><td>${t.hopCount}</td>
+            <td class="small">${new Date(t.settledAt).toLocaleTimeString()}</td>
+        </tr>
+    `).join('');
+}
+
+async function sendPacket() {
+    const body = {
+        senderVpa: document.getElementById('senderVpa').value,
+        receiverVpa: document.getElementById('receiverVpa').value,
+        amount: parseFloat(document.getElementById('amount').value),
+        pin: document.getElementById('pin').value,
+        ttl: 5,
+        startDevice: 'phone-aarav'
+    };
+    const r = await fetch('/api/demo/send', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(body)
+    }).then(r => r.json());
+    log(`📤 Packet ${r.packetId.substring(0,8)} encrypted & injected at ${r.injectedAt} (TTL ${r.ttl})`);
+    log(`   ciphertext (truncated): ${r.ciphertextPreview}`);
+    refresh();
+}
+
+async function gossip() {
+    const r = await fetch('/api/mesh/gossip', {method: 'POST'}).then(r => r.json());
+    log(`🔄 Gossip: ${r.transfers} transfer(s) — ${JSON.stringify(r.deviceCounts)}`);
+    refresh();
+}
+
+async function flushBridges() {
+    const r = await fetch('/api/mesh/flush', {method: 'POST'}).then(r => r.json());
+    log(`📡 ${r.uploadsAttempted} bridge upload(s):`);
+    r.results.forEach(res => {
+        log(`   ${res.bridgeNode} packet ${res.packetId} → ${res.outcome}` +
+            (res.reason ? ` (${res.reason})` : ''));
+    });
+    refresh();
+}
+
+async function resetMesh() {
+    await fetch('/api/mesh/reset', {method: 'POST'});
+    log('🗑 mesh + idempotency cache cleared');
+    refresh();
+}
+
+refresh();
+setInterval(refresh, 3000);
+</script>
+</body>
+</html>
